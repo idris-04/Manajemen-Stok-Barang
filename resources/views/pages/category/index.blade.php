@@ -1,0 +1,52 @@
+@extends('app')
+@section('title', 'Kategori')
+@section('body')
+<div class="w-full overflow-auto">
+    <x-header title="Kategori" />
+
+    <section class="grid w-full gap-2 overflow-auto p-5">
+        {{-- Tombol Tambah Kategori hanya untuk admin --}}
+        @if(auth()->user()->role === 'admin')
+            <a href="{{ route('kategori.create') }}"
+               class="w-max rounded bg-green-300 px-3 py-1.5 text-sm font-medium shadow mb-2 inline-block">Tambah Kategori +</a>
+        @endif
+
+        <table class="min-w-full border border-gray-300 bg-white text-xs sm:text-sm">
+            <thead>
+                <tr class="truncate *:border-b *:border-gray-300 *:bg-gray-100 *:px-6 *:py-3 *:text-sm *:font-semibold *:text-gray-600">
+                    <th class="text-left">#</th>
+                    <th class="text-left">Nama Kategori</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($datas as $data)
+                    <tr class="capitalize *:border-b *:border-gray-300 *:px-6 *:py-4 hover:bg-gray-300">
+                        <td>{{ $loop->iteration }}</td>
+                        <td class="truncate">{{ $data->name }}</td>
+                        <td class="text-right">
+                            @if(auth()->user()->role === 'admin')
+                                <div class="flex place-self-end gap-1.5">
+                                    <a class="text-blue-500" href="{{ route('kategori.edit', $data) }}">Edit</a>
+                                    <form action="{{ route('kategori.destroy', $data) }}" method="POST" class="inline"
+                                          onsubmit="return confirm('Apakah anda ingin menghapus data tersebut ?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="cursor-pointer text-red-600">Hapus</button>
+                                    </form>
+                                </div>
+                            @else
+                                <span class="text-gray-400">Tidak ada aksi</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="3" class="p-5 text-center font-medium">Tidak ada kategori</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </section>
+</div>
+@endsection
